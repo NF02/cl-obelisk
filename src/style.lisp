@@ -6,11 +6,12 @@
   (:use :cl)
   (:import-from :cl-obelisk.kernel
 		#:nodo-mappa #:mappa-grafo #:nodo-id #:nodo-livello #:nodo-centro-p
-		#:nodo-cluster #:nodo-figli #:grafo-stile #:grafo-edge-styles
+		#:nodo-cluster #:nodo-figli #:nodo-tipo #:grafo-stile #:grafo-edge-styles
 		#:grafo-clusters #:render-lisp-math)
   (:export #:render-nodo-cluster
 	   #:render-nodo-node
-	   #:render-nodo-points-to)
+	   #:render-nodo-points-to
+	   #:flowchart-grafo)
   (:documentation "Stili visuali per i grafi cl-obelisk"))
 
 (in-package :cl-obelisk.style)
@@ -116,3 +117,28 @@
 	     (make-instance 'cl-dot:attributed
 			   :object figlio
 			   :attributes final-attrs))))
+
+;;; --- Flowchart ---
+
+(defclass flowchart-grafo (mappa-grafo)
+  ()
+  (:documentation "Grafo specializzato per la generazione di flowchart."))
+
+(defmethod cl-dot:graph-object-node ((graph flowchart-grafo) (obj nodo-mappa))
+  "Genera i nodi CL-DOT per flowchart, mappando il tipo-flowchart alla forma Graphviz."
+  (let* ((label-clean (render-lisp-math (nodo-id obj)))
+	 (base-attrs `(:fontsize 14 :penwidth 1.5 :label ,label-clean :fontname "Helvetica"))
+	 (tipo (nodo-tipo obj))
+	 (style-attrs (case tipo
+			(:inizio-fine
+			 '(:shape :ellipse :style :filled :fillcolor "#d4edda" :color "#28a745" :fontcolor "#155724"))
+			(:modalità-di-interazione
+			 '(:shape :parallelogram :style :filled :fillcolor "#fff3cd" :color "#ffc107" :fontcolor "#856404"))
+			(:elaborazione
+			 '(:shape :box :style :filled :fillcolor "#d1ecf1" :color "#17a2b8" :fontcolor "#0c5460"))
+			(:condizione
+			 '(:shape :diamond :style :filled :fillcolor "#f8d7da" :color "#dc3545" :fontcolor "#721c24"))
+			(t
+			 '(:shape :ellipse :style :filled :fillcolor "#e2e3e5" :color "#6c757d" :fontcolor "#383d41")))))
+    (make-instance 'cl-dot:node
+		   :attributes (append base-attrs style-attrs))))

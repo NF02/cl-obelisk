@@ -2,29 +2,94 @@
 #+email: ask.nfvblog@outlook.it
 #+title: Common Lisp Obelisk
 
-Obelisk è un DSL (*Domain Specific Language*) professionale per Common Lisp, nato come sistema pratico per la scrittura di grafi e mappe mentali o concettuali.
+Obelisk è un DSL (*Domain Specific Language*) professionale per Common Lisp, nato come sistema pratico per la scrittura di grafi, mappe mentali o concettuali e *flowchart*.
 
 La sua nascita è stata accidentale: deriva dalla necessità di creare mappe concettuali per l'università (esami o tirocini), esigenza che si scontrava violentemente con i software grafici tradizionali. Questi ultimi, infatti, tendono a sprecare spazio sulla carta e a posizionare i nodi in modo poco funzionale. Poiché la mia filosofia è sempre stata quella di ottenere un software affine alla velocità e alla forma delle idee, ecco Obelisk... è un'amara ironia, ma è così.
 
+** API pubbliche                                                        :api:
+Obelisk espone tre funzioni principali:
+
+- ~genera-da-dsl~: genera mappe concettuali da un DSL dichiarativo.
+- ~genera-flowchart~: genera flowchart (diagrammi di flusso) da un DSL dedicato.
+- ~genera-tikz-da-dsl~: genera codice TikZ/LaTeX da un DSL dichiarativo.
+
+*** genera-da-dsl                                                    :dsl:
+Genera una mappa concettuale. Il primo elemento della lista è il nodo radice, i rami successivi sono figli specificati come ~(keyword-style "etichetta" ...)~.
+
+#+begin_src lisp
+  (cl-obelisk:genera-da-dsl "mia_mappa"
+                            '("Obelisk"
+                              (:normal "Creativo"
+                               (:normal "Senza Regole" "Obelisk"))
+                              (:importante "Semplice" "Veloce"))
+                            :carta :a4
+                            :margine 2
+                            :formato :pdf
+                            :stile :umanistico)
+#+end_src
+
+*** genera-flowchart                                            :flowchart:
+Genera un diagramma di flusso. Il primo elemento è il nome del programma, i rami sono nodi flowchart con il tipo specificato come keyword.
+
+#+begin_src lisp
+  (cl-obelisk:genera-flowchart "algoritmo"
+                               '("Mio Programma"
+                                 (:inizio-fine "Inizio")
+                                 (:modalità-di-interazione "x")
+                                 (:elaborazione "x = 5")
+                                 (:condizione "x > 0?"
+                                  (:elaborazione "x = x - 1")
+                                  (:inizio-fine "Fine")))
+                               :carta :a4
+                               :formato :png)
+#+end_src
+
+**** Tipi di nodi supportati
+
+| *Keyword*                     | *Forma*           | *Colore* | *Uso*                            |
+|-------------------------------+-------------------+----------+----------------------------------|
+| ~:inizio-fine~                | Ellisse           | Verde    | Terminatore: inizio / fine       |
+| ~:modalità-di-interazione~    | Parallelogramma   | Giallo   | I/O: scanf, printf, input utente |
+| ~:elaborazione~               | Rettangolo        | Blu      | Operazioni, assegnazioni         |
+| ~:condizione~                 | Rombo             | Rosso    | Bivio: if-else, switch, cicli    |
+
+I tipi di nodi possono annidare figli. I nodi foglia senza figli vengono collegati automaticamente al padre.
+
+*** genera-tikz-da-dsl                                              :tikz:
+Genera un file TikZ (LaTeX) da un DSL dichiarativo.
+
+#+begin_src lisp
+  (cl-obelisk:genera-tikz-da-dsl "output-tikz"
+                                 '("Root"
+                                   (:default "Figlio A")
+                                   (:default "Figlio B")))
+#+end_src
+
 ** Gli stili                                                         :style:
-La libreria presenta quattro stili, pensati per compiti distinti:
+La libreria presenta sei stili, pensati per compiti distinti:
 
 - ~:tecnico~: un'organizzazione minimale per uso tecnico-scientifico, composta da linee dritte, nodi rettangolari e un grigio sobrio.
 - ~:umanistico~: studiato per concetti astratti; utilizza una struttura a "palloncini" per facilitare la comprensione.
 - ~:scientifico~: perfetto per il mapping matematico, senza nodi senza bordi e linee pulite per le relazioni.
 - ~:boheme~: nato dal desiderio di qualcosa di non convenzionale. È un estro creativo personale: non vuole piacere né essere adorato, esiste semplicemente perché doveva esistere.
 - ~:grafo~: uno stile moderno e simmetrico che utilizza nodi circolari su sfondo azzurro tenue. È ideale per sistemi chiusi, cicli biologici o processi logici dove ogni nodo ha lo stesso peso visivo.
+- ~:file-system~: stile a cartella con font monospaziato, adatto per gerarchie di file e directory.
 
 Altri stili potrebbero essere aggiunti in futuro.
 
-** Formati supportati
+** Formati e dimensioni                                           :formati:
 
-| *:formato*             | *:carta*            | *:orientamento*              | *:martgini*   |
-|------------------------+---------------------+------------------------------+---------------|
-| ~:png~, ~:pdf~, ~:svg~ | ~:a2~, ~:a3~, ~:a4~ | ~:orizzontale~, ~:verticale~ | es. *2 (2cm)* |
+| *Parametro*  | *Valori*                                                    |
+|--------------+-------------------------------------------------------------|
+| ~:formato~   | ~:png~, ~:pdf~, ~:svg~, ~:dot~                              |
+| ~:carta~     | ~:a2~, ~:a3~, ~:a4~ (e varianti ~-or~), oppure lista custom |
+| ~:size~      | Lista in pixel, es. ~'(300 600)~ (ha precedenza su ~:carta~) |
+| ~:orientamento~ | ~:verticale~, ~:orizzontale~                             |
+| ~:margine~   | Numero in cm, es. ~2~                                        |
 
-
-Di =default=, Obelisk ragiona in verticale, l'orientamento è una delle opzioni parametriche.
+- =:carta= accetta keyword predefinite (~:a4~, ~:a3~, ~:a2~ e le varianti di orientamento ~:a4-or~, ecc.) oppure una lista di dimensioni in pollici, es. ~'(10 15)~.
+- =:size= accetta una lista di due numeri in *pixel* (es. ~'(800 600)~). Le dimensioni vengono convertite internamente in pollici (÷72) per Graphviz. Quando specificato, =:size= ha la precedenza su =:carta=.
+- Di default, Obelisk ragiona in verticale.
 
 ** Requisiti                                                           :req:
 Per funzionare, Obelisk richiede che siano installati nel sistema:
@@ -33,12 +98,19 @@ Per funzionare, Obelisk richiede che siano installati nel sistema:
 - *Common Lisp* (testato su SBCL).
 - *Quicklisp* (il gestore pacchetti per cui è stato concepito).
 
+** Dipendenze ASDF                                                   :asd:
+Il sistema dipende dai seguenti pacchetti:
+
+- ~cl-dot~: astrazione Common Lisp per Graphviz.
+- ~uiop~: utilità di sistema (file, processi).
+- ~cl-ppcre~: regular expressions (dichiarato, disponibilità futura).
+
 ** Installazione                                             :installazione:
 Clona il repository nella tua cartella ~local-projects~:
 
 #+begin_src shell
   cd ~/quicklisp/local-projects/
-  git clone https://github.com/tuo-username/cl-obelisk.git
+  git clone https://github.com/NF02/cl-obelisk.git
 #+end_src
 
 Carica la libreria con:
@@ -46,6 +118,7 @@ Carica la libreria con:
 #+begin_src lisp
   (ql:quickload :cl-obelisk)
 #+end_src
+
 *** Non funziona?
 Se Quicklisp non dovesse trovare il sistema, prova a sincronizzare manualmente la directory del progetto nel registro di *ASDF*:
 
@@ -61,15 +134,43 @@ Ecco come creare una mappa concettuale con cicli e gerarchie marcate:
 #+srcname: Esempio di DSL
 #+begin_src lisp
   (cl-obelisk:genera-da-dsl "mia_mappa" 
-  			  '("Obelisk"
-  			    (:normal "Creativo"
-  			     (:normal "Senza Regole" "Obelisk")) ;; se il nodo esiste fa un collegamento 
-  			    (:importante "Semplice" "Veloce"))
-  			  :carta :a4
-  			  :margine 2
-  			  :formato :pdf
-  			  :stile :umanistico
-  			  )
+  													'("Obelisk"
+  														(:normal "Creativo"
+  														 (:normal "Senza Regole" "Obelisk")) ;; se il nodo esiste fa un collegamento 
+  														(:importante "Semplice" "Veloce"))
+  													:carta :a4
+  													:margine 2
+  													:formato :pdf
+  													:stile :umanistico
+  													)
+#+end_src
+
+*** Esempio Flowchart
+Generazione di un diagramma di flusso per un semplice ciclo:
+
+#+begin_src lisp
+  (cl-obelisk:genera-flowchart "ciclo-semplice"
+                               '("Contatore"
+                                 (:inizio-fine "Inizio")
+                                 (:elaborazione "i = 0")
+                                 (:condizione "i < 10?"
+                                  (:elaborazione "i = i + 1")
+                                  (:inizio-fine "Fine")))
+                               :carta :a4
+                               :formato :png
+                               :stile :tecnico)
+#+end_src
+
+*** Esempio con :size
+Generazione con dimensioni personalizzate in pixel:
+
+#+begin_src lisp
+  (cl-obelisk:genera-flowchart "custom-size"
+                               '("Demo"
+                                 (:inizio-fine "Start")
+                                 (:elaborazione "processa"))
+                               :size '(600 800)
+                               :formato :png)
 #+end_src
 
 *** Rappresentazione grafica
@@ -78,7 +179,21 @@ Per rendere più semplice la comprensione a tutti come esso funzioni _CL-obelisk
 #+name: Schema funzionale
 [[./docs/CL-OBELISK.svg]]
 
-Non è matematicamente semplice, ma quanto meno è veloce. Dalla versione 0.1.1 supporta pure i contenitori "cluster"!
+Non è matematicamente semplice, ma quanto meno è veloce. Dalla versione 0.1.1 supporta pure i contenitori "cluster" e i flowchart!
+
+** Architettura                                                  :architettura:
+Il sistema è organizzato in quattro pacchetti con dipendenza stratificata:
+
+- *cl-obelisk.kernel*: classi fondamentali (~nodo-mappa~, ~mappa-grafo~), parser DSL, utilità.
+- *cl-obelisk.style*: stili visuali e metodi ~cl-dot~ per il rendering.
+- *cl-obelisk.api*: API pubbliche (~genera-da-dsl~, ~genera-flowchart~, ~genera-tikz-da-dsl~).
+- *cl-obelisk*: pacchetto top-level che re-exporta l'intera API.
+
+*** Pipeline di generazione
+1. *Parsing*: il DSL S-expression viene convertito in una lista piatta di relazioni (triple/genitori-figli).
+2. *Preparazione*: le relazioni vengono trasformate in istanze ~nodo-mappa~ con gerarchia e stili.
+3. *Costruzione*: ~cl-dot~ genera il grafo DOT con attributi adattivi.
+4. *Rendering*: Graphviz produce l'immagine finale (PNG, PDF, SVG o DOT).
 
 ** Appendici logiche
 Per una questione di trasparenza questa è la documentazione del progetto, non sarà molto ma è tanto per un progetto open source:
