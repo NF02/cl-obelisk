@@ -20,7 +20,7 @@ Genera una mappa concettuale. Il primo elemento della lista è il nodo radice, i
   (cl-obelisk:genera-da-dsl "mia_mappa"
                             '("Obelisk"
                               (:normal "Creativo"
-                               (:normal "Senza Regole" "Obelisk"))
+  																		 (:normal "Senza Regole" "Obelisk"))
                               (:importante "Semplice" "Veloce"))
                             :carta :a4
                             :margine 2
@@ -38,20 +38,20 @@ Genera un diagramma di flusso. Il primo elemento è il nome del programma, i ram
                                  (:modalità-di-interazione "x")
                                  (:elaborazione "x = 5")
                                  (:condizione "x > 0?"
-                                  (:elaborazione "x = x - 1")
-                                  (:inizio-fine "Fine")))
+  																						(:elaborazione "x = x - 1")
+  																						(:inizio-fine "Fine")))
                                :carta :a4
                                :formato :png)
 #+end_src
 
 **** Tipi di nodi supportati
 
-| *Keyword*                     | *Forma*           | *Colore* | *Uso*                            |
-|-------------------------------+-------------------+----------+----------------------------------|
-| ~:inizio-fine~                | Ellisse           | Verde    | Terminatore: inizio / fine       |
-| ~:modalità-di-interazione~    | Parallelogramma   | Giallo   | I/O: scanf, printf, input utente |
-| ~:elaborazione~               | Rettangolo        | Blu      | Operazioni, assegnazioni         |
-| ~:condizione~                 | Rombo             | Rosso    | Bivio: if-else, switch, cicli    |
+| *Keyword*                  | *Forma*           | *Colore* | *Uso*                              |
+|--------------------------+-----------------+--------+----------------------------------|
+| ~:inizio-fine~             | Ellisse         | Verde  | Terminatore: inizio / fine       |
+| ~:modalità-di-interazione~ | Parallelogramma | Giallo | I/O: scanf, printf, input utente |
+| ~:elaborazione~            | Rettangolo      | Blu    | Operazioni, assegnazioni         |
+| ~:condizione~              | Rombo           | Rosso  | Bivio: if-else, switch, cicli    |
 
 I tipi di nodi possono annidare figli. I nodi foglia senza figli vengono collegati automaticamente al padre.
 
@@ -79,13 +79,13 @@ Altri stili potrebbero essere aggiunti in futuro.
 
 ** Formati e dimensioni                                           :formati:
 
-| *Parametro*  | *Valori*                                                    |
-|--------------+-------------------------------------------------------------|
-| ~:formato~   | ~:png~, ~:pdf~, ~:svg~, ~:dot~                              |
-| ~:carta~     | ~:a2~, ~:a3~, ~:a4~ (e varianti ~-or~), oppure lista custom |
-| ~:size~      | Lista in pixel, es. ~'(300 600)~ (ha precedenza su ~:carta~) |
-| ~:orientamento~ | ~:verticale~, ~:orizzontale~                             |
-| ~:margine~   | Numero in cm, es. ~2~                                        |
+| *Parametro*     | *Valori*                                                   |
+|---------------+----------------------------------------------------------|
+| ~:formato~      | ~:png~, ~:pdf~, ~:svg~, ~:dot~                                   |
+| ~:carta~        | ~:a2~, ~:a3~, ~:a4~ (e varianti ~-or~), oppure lista custom      |
+| ~:size~         | Lista in pixel, es. ~'(300 600)~ (ha precedenza su ~:carta~) |
+| ~:orientamento~ | ~:verticale~, ~:orizzontale~                                 |
+| ~:margine~      | Numero in cm, es. ~2~                                      |
 
 - =:carta= accetta keyword predefinite (~:a4~, ~:a3~, ~:a2~ e le varianti di orientamento ~:a4-or~, ecc.) oppure una lista di dimensioni in pollici, es. ~'(10 15)~.
 - =:size= accetta una lista di due numeri in *pixel* (es. ~'(800 600)~). Le dimensioni vengono convertite internamente in pollici (÷72) per Graphviz. Quando specificato, =:size= ha la precedenza su =:carta=.
@@ -136,7 +136,7 @@ Ecco come creare una mappa concettuale con cicli e gerarchie marcate:
   (cl-obelisk:genera-da-dsl "mia_mappa" 
   													'("Obelisk"
   														(:normal "Creativo"
-  														 (:normal "Senza Regole" "Obelisk")) ;; se il nodo esiste fa un collegamento 
+  																		 (:normal "Senza Regole" "Obelisk")) ;; se il nodo esiste fa un collegamento 
   														(:importante "Semplice" "Veloce"))
   													:carta :a4
   													:margine 2
@@ -154,8 +154,8 @@ Generazione di un diagramma di flusso per un semplice ciclo:
                                  (:inizio-fine "Inizio")
                                  (:elaborazione "i = 0")
                                  (:condizione "i < 10?"
-                                  (:elaborazione "i = i + 1")
-                                  (:inizio-fine "Fine")))
+  																						(:elaborazione "i = i + 1")
+  																						(:inizio-fine "Fine")))
                                :carta :a4
                                :formato :png
                                :stile :tecnico)

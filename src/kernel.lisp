@@ -5,28 +5,28 @@
 (defpackage :cl-obelisk.kernel
   (:use :cl)
   (:export #:nodo-mappa
-	   #:mappa-grafo
-	   #:nodo-id
-	   #:nodo-livello
-	   #:nodo-centro-p
-	   #:nodo-cluster
-	   #:nodo-tipo
-	   #:nodo-figli
-	   #:grafo-stile
-	   #:grafo-edge-styles
-	   #:grafo-clusters
-	   #:string-replace-all
-	   #:render-lisp-math
-	   #:nodo-id-sanitizzato
-	   #:risolvi-formato-carta
-	   #:risolvi-dimensioni
-	   #:calcola-spaziatura
-	   #:calcola-gerarchia
-	   #:parse-smart-dsl
-	   #:parse-flowchart-dsl
-	   #:prepara-mappa
-	   #:prepara-mappa-flowchart
-	   #:graphviz-installed-p)
+					 #:mappa-grafo
+					 #:nodo-id
+					 #:nodo-livello
+					 #:nodo-centro-p
+					 #:nodo-cluster
+					 #:nodo-tipo
+					 #:nodo-figli
+					 #:grafo-stile
+					 #:grafo-edge-styles
+					 #:grafo-clusters
+					 #:string-replace-all
+					 #:render-lisp-math
+					 #:nodo-id-sanitizzato
+					 #:risolvi-formato-carta
+					 #:risolvi-dimensioni
+					 #:calcola-spaziatura
+					 #:calcola-gerarchia
+					 #:parse-smart-dsl
+					 #:parse-flowchart-dsl
+					 #:prepara-mappa
+					 #:prepara-mappa-flowchart
+					 #:graphviz-installed-p)
   (:documentation "Kernel del sistema cl-obelisk: classi, parser DSL e utilità"))
 
 (in-package :cl-obelisk.kernel)
@@ -50,11 +50,11 @@
   "Sostituisce tutte le occorrenze di OLD con NEW nella stringa STRING."
   (with-output-to-string (out)
     (loop with old-len = (length old)
-	  for start = 0 then (+ pos old-len)
-	  for pos = (search old string :start2 start)
-	  do (write-string (subseq string start (or pos (length string))) out)
-	  while pos
-	  do (write-string new out))))
+					for start = 0 then (+ pos old-len)
+					for pos = (search old string :start2 start)
+					do (write-string (subseq string start (or pos (length string))) out)
+					while pos
+					do (write-string new out))))
 
 (defun render-lisp-math (label)
   "Converte comandi LaTeX math (\\frac, \\sqrt, lettere greche) in testo semplice."
@@ -84,20 +84,20 @@
     (:a2-or "23.4,16.5!")
     (t (if (listp formato)
            (format nil "~A,~A!" (first formato) (second formato))
-         nil))))
+					 nil))))
 
 (defun risolvi-dimensioni (&key carta size)
   "Risolve le dimensioni del foglio da :carta (keyword/lista in pollici) o :size (lista in pixel).
 Restituisce una stringa \"w,h!\" compatibile con Graphviz, o NIL se nessun parametro è fornito.
 Se entrambi sono forniti, ha la precedenza :size."
   (cond
-   (size
-    (let ((w-px (first size))
-          (h-px (second size)))
-      (format nil "~A,~A!" (/ w-px 72.0) (/ h-px 72.0))))
-   (carta
-    (risolvi-formato-carta carta))
-   (t nil)))
+		(size
+		 (let ((w-px (first size))
+					 (h-px (second size)))
+			 (format nil "~A,~A!" (/ w-px 72.0) (/ h-px 72.0))))
+		(carta
+		 (risolvi-formato-carta carta))
+		(t nil)))
 
 (defun calcola-spaziatura (num-nodi &optional (fattore-scala 4.0))
   "Calcola nodesep e ranksep adattivi in base al numero di nodi."
@@ -105,7 +105,7 @@ Se entrambi sono forniti, ha la precedenza :size."
          (spaziatura (/ fattore-scala (sqrt n)))
          (min-s 0.2))
     (list (max min-s spaziatura)
-	  (max min-s (* spaziatura 1.3)))))
+					(max min-s (* spaziatura 1.3)))))
 
 (defun calcola-gerarchia (centro-id relazioni)
   "Calcola la distanza (livello) di ogni nodo dal centro tramite BFS."
@@ -125,33 +125,33 @@ Se entrambi sono forniti, ha la precedenza :size."
 (defun ensure-gethash (key hash-table default-value)
   "Restituisce il valore per KEY in HASH-TABLE, impostandolo a DEFAULT-VALUE se assente."
   (multiple-value-bind (value exists)
-		       (gethash key hash-table)
-		       (if exists
-			   value
-			 (setf (gethash key hash-table) default-value))))
+			(gethash key hash-table)
+		(if exists
+				value
+				(setf (gethash key hash-table) default-value))))
 
 (defun parse-smart-dsl (parent node-data &optional (seen (make-hash-table :test 'equal)) (current-cluster nil))
   "Parsa il DSL dichiarativo e restituisce una lista di relazioni (da a stile &key)."
   (cond
-   ((stringp node-data)
-    (list (list parent node-data :default :cluster current-cluster)))
-   (t
-    (let* ((head (first node-data))
-           (is-ponte (eq head :ponte))
-           (is-container (eq head :contenitore))
-           (stile (if (or is-container is-ponte) :default head))
-           (label (second node-data))
-           (children (cddr node-data))
-           (next-cluster (if is-container label current-cluster)))
+		((stringp node-data)
+		 (list (list parent node-data :default :cluster current-cluster)))
+		(t
+		 (let* ((head (first node-data))
+						(is-ponte (eq head :ponte))
+						(is-container (eq head :contenitore))
+						(stile (if (or is-container is-ponte) :default head))
+						(label (second node-data))
+						(children (cddr node-data))
+						(next-cluster (if is-container label current-cluster)))
 
-      (if (and label (stringp label))
-          (let ((rel (unless is-ponte
-                       (list parent label stile :cluster next-cluster))))
-            (append (when rel (list rel))
-                    (loop for child in children
-                          when child
-                          nconc (parse-smart-dsl label child seen next-cluster))))
-        nil)))))
+			 (if (and label (stringp label))
+					 (let ((rel (unless is-ponte
+												(list parent label stile :cluster next-cluster))))
+						 (append (when rel (list rel))
+										 (loop for child in children
+													 when child
+														 nconc (parse-smart-dsl label child seen next-cluster))))
+					 nil)))))
 
 (defun prepara-mappa (relazioni centro-id)
   "Crea le istanze NODO-MAPPA e il hash-table degli stili archi da una lista di relazioni."
@@ -162,9 +162,9 @@ Se entrambi sono forniti, ha la precedenza :size."
     (dolist (rel relazioni)
       (destructuring-bind (da-id a-id stile-arco &key cluster (constraint t) &allow-other-keys) rel
 			  (let ((nodo-da (or (gethash da-id nodi-cache)
-					     (setf (gethash da-id nodi-cache) (make-instance 'nodo-mappa :id da-id))))
-				(nodo-a  (or (gethash a-id nodi-cache)
-					     (setf (gethash a-id nodi-cache) (make-instance 'nodo-mappa :id a-id)))))
+													 (setf (gethash da-id nodi-cache) (make-instance 'nodo-mappa :id da-id))))
+							(nodo-a  (or (gethash a-id nodi-cache)
+													 (setf (gethash a-id nodi-cache) (make-instance 'nodo-mappa :id a-id)))))
 			    (unless (nodo-cluster nodo-a) (setf (nodo-cluster nodo-a) cluster))
 			    (pushnew nodo-a (nodo-figli nodo-da))
 			    (setf (gethash (cons da-id a-id) edge-styles) (list stile-arco :constraint constraint)))))
@@ -183,20 +183,20 @@ Se entrambi sono forniti, ha la precedenza :size."
 (defun parse-flowchart-dsl (parent node-data tipo-padre)
   "Parsa il DSL flowchart e restituisce una lista di relazioni con tipo nodo."
   (cond
-   ((stringp node-data)
-    (list (list parent node-data :default :tipo tipo-padre)))
-   (t
-    (let* ((head (first node-data))
-           (label (second node-data))
-           (children (cddr node-data))
-           (tipo (normalizza-tipo-flowchart head)))
-      (if (and label (stringp label))
-          (let ((rel (list parent label :default :tipo tipo)))
-            (append (list rel)
-                    (loop for child in children
-                          when child
-                          nconc (parse-flowchart-dsl label child tipo))))
-        nil)))))
+		((stringp node-data)
+		 (list (list parent node-data :default :tipo tipo-padre)))
+		(t
+		 (let* ((head (first node-data))
+						(label (second node-data))
+						(children (cddr node-data))
+						(tipo (normalizza-tipo-flowchart head)))
+			 (if (and label (stringp label))
+					 (let ((rel (list parent label :default :tipo tipo)))
+						 (append (list rel)
+										 (loop for child in children
+													 when child
+														 nconc (parse-flowchart-dsl label child tipo))))
+					 nil)))))
 
 (defun prepara-mappa-flowchart (relazioni centro-id)
   "Crea le istanze NODO-MAPPA con tipo-flowchart da una lista di relazioni flowchart."
@@ -207,10 +207,10 @@ Se entrambi sono forniti, ha la precedenza :size."
     (dolist (rel relazioni)
       (destructuring-bind (da-id a-id stile-arco &key tipo (constraint t) &allow-other-keys) rel
 			  (let ((nodo-da (or (gethash da-id nodi-cache)
-					     (setf (gethash da-id nodi-cache) (make-instance 'nodo-mappa :id da-id))))
-				(nodo-a  (or (gethash a-id nodi-cache)
-					     (setf (gethash a-id nodi-cache)
-						   (make-instance 'nodo-mappa :id a-id :tipo tipo)))))
+													 (setf (gethash da-id nodi-cache) (make-instance 'nodo-mappa :id da-id))))
+							(nodo-a  (or (gethash a-id nodi-cache)
+													 (setf (gethash a-id nodi-cache)
+																 (make-instance 'nodo-mappa :id a-id :tipo tipo)))))
 			    (pushnew nodo-a (nodo-figli nodo-da))
 			    (setf (gethash (cons da-id a-id) edge-styles) (list stile-arco :constraint constraint)))))
     (values (loop for v being the hash-values of nodi-cache collect v) edge-styles)))
@@ -219,9 +219,9 @@ Se entrambi sono forniti, ha la precedenza :size."
   "Ritorna T se il comando 'dot' di Graphviz è disponibile nel PATH."
   (handler-case
       (let ((exit-code
-             (nth-value 2 (uiop:run-program '("dot" "-V")
-                                            :output nil
-                                            :error-output nil
-                                            :ignore-error-status t))))
+							(nth-value 2 (uiop:run-program '("dot" "-V")
+																						 :output nil
+																						 :error-output nil
+																						 :ignore-error-status t))))
         (zerop exit-code))
     (error () nil)))
