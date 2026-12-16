@@ -17,11 +17,13 @@ jobs:
 
       - name: Installa Quicklisp
         run: |
-          mkdir -p "$HOME/quicklisp"
-          curl -fsSL https://beta.quicklisp.org/quicklisp/setup.lisp \
-            -o "$HOME/quicklisp/setup.lisp"
+          curl -fsSLO https://beta.quicklisp.org/quicklisp.lisp
+          sbcl --noinform --disable-debugger --no-sysinit --no-userinit \
+            --load quicklisp.lisp \
+            --eval "(quicklisp-quickstart:install :path (concatenate 'string (namestring (user-homedir-pathname)) \"quicklisp/\"))" \
+            --quit
 
-      - name: Caricamento e versione
+      - name: Caricamento e versione (Quicklisp)
         run: |
           sbcl --noinform --disable-debugger \
             --eval '(load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))' \
