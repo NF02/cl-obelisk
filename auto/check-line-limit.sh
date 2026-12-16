@@ -2,7 +2,8 @@
 # cl-obelisk — verifica del limite di 800 righe per file.
 # Uso: ./auto/check-line-limit.sh [radice]
 # Esce con 1 se almeno un file supera il limite.
-# Eccezione: docs/piano.org è esente (deve essere completo).
+# Eccezioni: docs/piano.org (piano, deve essere completo) e quicklisp.lisp
+# (bootstrap esterno scaricato dalla CI, non fa parte del progetto).
 
 set -euo pipefail
 
@@ -20,7 +21,8 @@ while IFS= read -r -d '' file; do
 done < <(find "$root" -path "$root/.git" -prune -o -type f \
     \( -name '*.lisp' -o -name '*.asd' -o -name '*.org' \
        -o -name '*.el' -o -name '*.sh' \) \
-    ! -path "$root/docs/piano.org" -print0)
+    ! -path "$root/docs/piano.org" \
+    ! -name 'quicklisp.lisp' -print0)
 
 if (( status == 0 )); then
     printf 'OK: tutti i file rispettano il limite di %d righe (piano escluso).\n' "$LIMITE"
