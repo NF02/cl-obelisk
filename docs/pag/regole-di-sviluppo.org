@@ -8,6 +8,10 @@ Per evitare inutili /conflitti o fraintendimenti/, questi sono la colonna portan
 - *Supporto all'Ecosistema*: Gli sviluppatori di front-end esterni possono ottenere visibilità in una sezione dedicata della documentazione per i progetti derivati.
 - *Affidabilità e Zero Down-Time*: L'obiettivo primario è la solidità del software, puntando a soluzioni che non interrompano l'operatività.
 - *Processo di Review Rigoroso*: I contributi esterni (push) richiedono tempi di analisi lunghi (settimane) per verificare la conformità agli standard del linguaggio e l'integrità del sistema.
+- *Checklist vincolante*: =docs/piano.org= è la fonte di verità del progetto. Ogni modifica parte da essa, la aggiorna e la include nello stesso commit (Regola 1 e 2 del piano).
+- *Limite di 800 righe per file*: nessun file del repository può superare 800 righe, tranne =docs/piano.org= che è esente perché deve restare completo e spiegato. Verifica con =./auto/check-line-limit.sh=; se un file cresce, va diviso per responsabilità, non tagliato.
+- *Ogni funzionalità o correzione va testata*: nessuna implementazione o fix entra senza un test che lo copra. Per i fix si scrive prima il test che riproduce il difetto; prima dell'unione la suite =(asdf:test-system "cl-obelisk")= va eseguita, non solo scritta (=asdf:test-op= è una classe di operazione, non una funzione).
+- *Funziona sempre con Quicklisp*: il progetto si carica con =(ql:quickload :cl-obelisk)= e =(ql:quickload :cl-obelisk/tests)= in immagine pulita, anche da directory diversa. Nessun caricamento manuale dei file di =src/= in demo, documentazione o CI.
 
 
 * Regola sostanziale: Il DSL fa il DSL.                            :dsl:kiss:

@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installa SBCL e Graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sbcl graphviz
+
+      - name: Installa Quicklisp
+        run: |
+          mkdir -p "$HOME/quicklisp"
+          curl -fsSL https://beta.quicklisp.org/quicklisp/setup.lisp \
+            -o "$HOME/quicklisp/setup.lisp"
+
+      - name: Caricamento e versione
+        run: |
+          sbcl --noinform --disable-debugger \
+            --eval '(load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))' \
+            --eval '(push (uiop:getcwd) asdf:*central-registry*)' \
+            --eval '(ql:quickload :cl-obelisk)' \
+            --eval '(ql:quickload :cl-obelisk/tests)' \
+            --eval '(format t "~%Versione: ~A~%" (asdf:component-version (asdf:find-system "cl-obelisk")))'
+
+      - name: Suite di test (SBCL)
+        run: |
+          sbcl --noinform --disable-debugger \
+            --eval '(load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))' \
+            --eval '(push (uiop:getcwd) asdf:*central-registry*)' \
+            --eval '(asdf:test-system "cl-obelisk")'
+
+      - name: Limite 800 righe per file
+        run: ./auto/check-line-limit.sh

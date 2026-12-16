@@ -1,0 +1,362 @@
+#+TITLE: cl-obelisk: piano di lavoro — checklist vincolante
+#+AUTHOR: Nicola Ferru Aka NFVblog
+#+DATE: 2026-12-16
+#+OPTIONS: toc:2
+#+TODO: TODO IN-CORSO DA-DECIDERE | DONE ANNULLATO
+#+PRIORITIES: A C B
+
+* Come usare questo piano
+Questo file è la *checklist vincolante* del progetto. Ogni modifica al codice, alla documentazione o al processo parte da qui e torna qui.
+
+Priorità: =[#A]= blocca una promessa centrale, =[#B]= difetto da correggere, =[#C]= pulizia.
+Sforzo: =:S:= piccolo, =:M:= medio, =:L:= grande.
+I numeri di riga si riferiscono al commit =658508a=; sono un ausilio, non un ancoraggio: il riferimento primario è il *nome della funzione*.
+
+** Regola 1 — La checklist è la fonte di verità
+Nessuna modifica entra se non è tracciata qui. Ogni voce ha un identificatore =Vn= (difetto verificato) o =Pn= (correzione al piano) richiamato dai compiti.
+
+** Regola 2 — Aggiornamento continuo
+Ogni volta che si fa una modifica, questo file viene esteso o corretto *a partire da lì*:
+1. Si spunta la voce =Vn=/=Pn= corrispondente (o se ne crea una nuova con il suo ID).
+2. Si aggiorna il conteggio delle righe nella mappa dei file.
+3. Si aggiornano README e =docs/pag= se cambia il comportamento.
+4. Il commit della modifica include il commit di questo file.
+
+** Regola 3 — Limite di 800 righe per file (eccetto il piano)
+*Nessun file del repository può superare 800 righe, tranne =docs/piano.org=.* Il piano è esente: deve essere completo ed esplicito, anche a costo di crescere. Il superamento blocca l'unione per tutti gli altri file. Verifica automatica:
+#+begin_src shell
+  ./auto/check-line-limit.sh
+#+end_src
+Lo script scandisce =*.lisp=, =*.asd=, =*.org=, =*.el= e =*.sh=, escludendo =.git= e =docs/piano.org=. Se un file (non piano) cresce oltre 800 righe, va spezzato per responsabilità (nuovo modulo =src/= o nuova pagina in =docs/pag/=) prima di procedere: non si tagliano righe per rispettare il numero.
+
+** Regola 4 — Ogni funzionalità o correzione va testata
+*Nessuna implementazione o fix entra senza un test che lo copra.* Il test va scritto ed eseguito, non solo dichiarato.
+- Per un *fix*: scrivere prima il test che riproduce il difetto (verde → rosso → verde) e collegarlo alla voce =Vn=.
+- Per una *funzionalità nuova*: testare il comportamento atteso e almeno un caso limite; aggiungere la nuova =Vn= se si scopre un difetto.
+- Per una modifica a documentazione o configurazione: eseguire comunque una verifica esplicita (esempio eseguito, script lanciato).
+- Prima dell'unione: =(asdf:test-system "cl-obelisk")= e =./auto/check-line-limit.sh= devono entrambi passare. Una suite non eseguita non vale come test.
+- =P18= =asdf:test-op= è una classe di operazione, non una funzione chiamabile: usare =asdf:test-system= (o =asdf:operate 'asdf:test-op ...=).
+
+** Regola 5 — Funziona sempre con Quicklisp
+Ogni modifica va verificata in un'immagine SBCL pulita con:
+#+begin_src lisp
+  (ql:quickload :cl-obelisk)
+  (ql:quickload :cl-obelisk/tests)
+  (asdf:test-system "cl-obelisk")
+#+end_src
+- Nessun caricamento manuale dei file di =src/= in demo, documentazione o CI: sempre =ql:quickload=.
+- =cl-obelisk/tests= deve essere caricabile *da solo*, senza caricare prima =cl-obelisk=.
+- La verifica va fatta anche da una directory diversa da quella del progetto, per non nascondere dipendenze dal =cwd=.
+- =P19= Questi passaggi vanno inclusi nella CI, non solo eseguiti a mano.
+
+** Ciclo di lavoro per ogni compito
+1. Creare un ramo dedicato (es. =fix/relazione-crow=).
+2. Scrivere il test che fallisce (Regola 4).
+3. Modificare il codice fino a farlo passare.
+4. Eseguire tutta la suite su SBCL da immagine pulita con =ql:quickload= (Regole 4 e 5).
+5. Eseguire =./auto/check-line-limit.sh=.
+6. Aggiornare README, =docs/pag= e questa checklist (Regola 2).
+7. Unire il ramo e segnare il compito come =DONE=.
+
+** Mappa dei file
+| File                | Responsabilità              | Righe | Limite | Versioni coinvolte |
+|---------------------+-----------------------------+-------+--------+--------------------|
+| =cl-obelisk.asd=      | sistema, dipendenze, test   |    44 |    800 | 0.1.2              |
+| =src/kernel.lisp=     | classi, parser, dimensioni  |   227 |    800 | 0.1.2 - 1.0        |
+| =src/style.lisp=      | nodi, archi, cluster        |   144 |    800 | 0.1.2 - 0.3        |
+| =src/api.lisp=        | generazione Graphviz e TikZ |   167 |    800 | 0.2 - 0.4          |
+| =src/cl-obelisk.lisp= | esportazioni pubbliche      |    35 |    800 | 0.1.2              |
+| =t/test.lisp=         | suite fiveam                |   135 |    800 | 0.1.2              |
+| =auto/check-line-limit.sh= | verifica 800 righe     |    27 |    800 | 0.1.2              |
+| =.github/workflows/ci.yml= | CI SBCL                |    40 |    800 | 0.1.2              |
+| =README.org=          | API pubblica                |   210 |    800 | 0.1.2              |
+| =docs/piano.org=      | questa checklist            |   ~360 | esente | tutte              |
+
+* Stato verificato — baseline 2026-12-16 (commit =658508a=)
+Ambiente: SBCL 2.6.9, Graphviz 15.1.1, fiveam disponibile via Quicklisp.
+Il sistema *si carica*: =(ql:quickload :cl-obelisk)= OK. Versione dichiarata allora =0.1.1=, ora =0.1.2=.
+
+** Difetti confermati (da spuntare quando risolti)
+- [ ] =V1= =esporta-mappa= esportato ma non definito (=:EXTERNAL=, =fboundp = NIL=).
+- [ ] =V2= Esempio README di =genera-flowchart= con =:stile :tecnico= → =Unknown &KEY argument: :STILE=.
+- [ ] =V3= =:relazione-crow= → errore =cl-dot=: =Invalid value for :STYLE: :CROW= (crash, non difetto estetico).
+- [ ] =V4= =parse-smart-dsl= restituisce =NIL= in silenzio su ramo malformato.
+- [ ] =V5= =calcola-gerarchia= mai chiamata: tutti i nodi a livello 0 (font sempre =37.44=).
+- [ ] =V6= Pagine non ISO: A4 =670×911 pt= (atteso =595×842=), A4 con 2 cm =711×952=, A3 =914×1257=.
+- [ ] =V7= =nodo-id-sanitizzato=: =A-1=, =A1=, =A 1=, =A_1= collidono in =nA1=.
+- [ ] =V8= Cluster: doppio =:style= (=dashed= poi =filled=) e due =defmethod graph-object-cluster= identici.
+- [ ] =V9= =:contenitore "Infra"= genera sia il nodo sia il cluster con lo stesso nome.
+- [ ] =V10= Codice morto: =identifica-cluster=, =ensure-gethash=, parametro =seen=, dipendenza =cl-ppcre=.
+- [ ] =V11= =risolvi-formato-carta= con formato sconosciuto restituisce =NIL= in silenzio.
+- [ ] =V12= =demo-math.org=: =\sum= resta letterale in =render-lisp-math=.
+- [ ] =V13= Igiene repository: =docs/piano.org~= untracked (backup da ignorare/eliminare).
+- [ ] =V14= =nodo-centro-p=, =nodo-livello= e =nodo-cluster= esistono nel kernel ma non sono riesportati dal pacchetto =cl-obelisk=, benché la documentazione li citi.
+
+** Verifiche positive (da non regredire)
+- [X] =C1= Il sistema si carica su SBCL 2.6.9.
+- [X] =C2= =fiveam= è installabile via Quicklisp.
+- [X] =C3= La formula di pagina proposta in 0.2 produce A4 esatto =595×842 pt= (con =size= =6.6929,10.1181!=, =margin= =0.7874=, =pad= =0=, =ratio=fill=).
+- [X] =C4= =(:style (:filled :dashed))= è accettato da =cl-dot= (stile =:boheme=).
+- [X] =C5= Tutti i file rispettano il limite di 800 righe, con eccezione esplicita di =docs/piano.org= (esente, deve essere completo).
+- [X] =C6= =ql:quickload :cl-obelisk= e =:cl-obelisk/tests= funzionano da directory esterna al progetto, con funzioni pubbliche =fboundp=.
+- [X] =C7= =ql:quickload :cl-obelisk/tests= funziona da solo, senza caricare prima =cl-obelisk=; suite verde.
+
+** Vaglio della prima parte (2026-12-16)
+Revisione critica di baseline e blocco 0.1.2. Quattro problemi trovati e corretti in questo file:
+- [X] =P13= *Test prima del fix*: =V5=, =V7=, =V11= e =V12= erano pianificati in 0.1.2 mentre le correzioni stanno in 0.2/0.4 → suite rossa all'uscita di 0.1.2. I test sono stati spostati nella versione del rispettivo fix.
+- [X] =P14= *Verde vacuo in ASDF*: =fiveam:run!= restituisce un booleano e il =:perform= originario lo ignorava → =asdf:test-op= non poteva fallire. Ora il =:perform= solleva errore.
+- [X] =P15= *Nome della suite*: =get-test= indicizza per simbolo, passare =:cl-obelisk= non trova nulla e darebbe verde. Ora si risolve =cl-obelisk/tests:cl-obelisk= con =find-symbol= e si verifica che esista.
+- [X] =P16= *CI incompleta*: servono bootstrapping di Quicklisp, Graphviz per i test di integrazione e consapevolezza che un workflow non sostituisce il branch protection.
+- [X] =P18= *Comando sbagliato*: =(asdf:test-op ...)= non è callable in ASDF; si usa =(asdf:test-system "cl-obelisk")=. Scoperto eseguendo la suite.
+- [X] =P19= *Quicklisp*: il progetto va caricato sempre con =ql:quickload=, verificato anche da directory esterna e con il solo sistema di test.
+- [X] =P20= *Piano esente dal limite*: =docs/piano.org= non ha limite di 800 righe; deve contenere tutto in modo spiegato. Gli altri file restano vincolati.
+
+* Decisioni aperte (da chiudere entro la versione indicata)
+Ogni Decisione ha una scadenza: superata, la scelta va comunque registrata qui prima di procedere.
+
+** DA-DECIDERE [#A] TikZ nel core o in un'estensione — entro 0.2
+Il piano presume che resti nel core, ma =docs/pag/regole-di-sviluppo.org= dichiara «Filosofia Core-Only» e «Il DSL fa il DSL». La decisione va presa subito perché condiziona i punti di estensione di 1.0.
+
+** DA-DECIDERE [#A] Sintassi di sequenza e rami flowchart — entro 0.3
+Proposta: l'ordine delle righe è la sequenza; =:si= e =:no= aprono i rami; =:mentre= crea il ciclo.
+#+begin_src lisp
+  '("Contatore"
+    (:inizio-fine "Inizio")
+    (:elaborazione "i = 0")
+    (:mentre "i < 10?"
+      (:modalità-di-interazione "stampa i")
+      (:elaborazione "i = i + 1"))
+    (:condizione "i = 10?"
+      (:si (:modalità-di-interazione "ok"))
+      (:no (:modalità-di-interazione "errore")))
+    (:inizio-fine "Fine"))
+#+end_src
+- [ ] Decidere se la vecchia forma con due figli diretti significa «sì, no» o va rifiutata, e scrivere un test di regressione per gli esempi esistenti.
+
+** DA-DECIDERE [#B] Livello dei nodi non raggiungibili dalla radice — entro 0.2
+La proposta =(gethash id livelli 1)= assegna livello 1 di default; confermare o scegliere 0.
+
+* 0.1.2 - Correttezza
+*Criterio di uscita:* tutti gli esempi della documentazione girano senza errori e ogni voce =Vn= di questa versione è spuntata.
+
+** DONE [#A] Caricamento ordinato, versione e CI SBCL                   :M:
+File: =cl-obelisk.asd=. Riferimenti: =P2=, =P5=, =P14=, =P15=, =P16=, =P18=.
+Il modulo =src= non dichiara =:serial t=: l'ordine di caricamento non è garantito (oggi funziona per caso). Ora dichiarato.
+#+begin_src lisp
+  ;; in cl-obelisk.asd
+  :version "0.1.2"
+  :components ((:module "src"
+                 :serial t
+                 :components ((:file "kernel") (:file "style")
+                              (:file "api") (:file "cl-obelisk"))))
+  :in-order-to ((test-op (test-op "cl-obelisk/tests")))
+
+  (asdf:defsystem "cl-obelisk/tests"
+    :depends-on ("cl-obelisk" "fiveam")
+    :components ((:module "t" :components ((:file "test"))))
+    :perform (test-op (o c)
+               (let ((suite (find-symbol "CL-OBELISK" "CL-OBELISK/TESTS")))
+                 (unless (and suite (uiop:symbol-call :fiveam :run! suite))
+                   (error "cl-obelisk: test falliti")))))
+#+end_src
+- [X] =:serial t= e versione =0.1.2=; caricamento verificato con =ql:quickload=.
+- [X] =P14= =:perform= solleva errore se =run!= restituisce =NIL=. Verificato: test rosso → uscita 1, verde → uscita 0.
+- [X] =P15= Suite risolta con =find-symbol= nel package =cl-obelisk/tests=.
+- [X] =P18= Comando corretto: =(asdf:test-system "cl-obelisk")=; =asdf:test-op= non è una funzione.
+- [X] CI SBCL: =.github/workflows/ci.yml= con Quicklisp, Graphviz, suite e controllo righe. Comandi eseguiti localmente con esito 0.
+- [X] =P16= Un workflow non applica il branch protection: va configurato a parte.
+- [ ] CCL/ECL restano preparazione per 1.0.
+
+** DONE [#A] Suite di test: parser e logica pura                        :M:
+File: =t/test.lisp=. Riferimento: =P2=. =P13=.
+Test che *non* richiedono =dot= e usano solo funzioni pure. Solo comportamenti già corretti a 0.1.2:
+- [X] =parse-smart-dsl=: stringa, lista, =:contenitore=, =:ponte=, ciclo verso la radice.
+- [X] =prepara-mappa=: costruzione di nodi, figli e =edge-styles=.
+- [X] =calcola-spaziatura= e =render-lisp-math= sul comportamento attuale.
+- [ ] =V4= ramo malformato: test e fix insieme al compito «Errore chiaro sul DSL malformato».
+- [X] =P13= Test la cui correzione arriva dopo (=V5=, =V7=, =V11=, =V12=) spostati nella versione del fix.
+- [X] =V14= Durante il test: =nodo-centro-p= non è riesportato dal pacchetto top-level; il test usa =cl-obelisk.kernel:nodo-centro-p=.
+
+** DONE [#A] Suite di test: integrazione ed esempi                      :M:
+File: =t/test.lisp=. Riferimenti: =P2=, =P8=.
+Test con =dot=, usando directory temporanee e confronto sul DOT strutturale (nodi e archi, non coordinate):
+- [X] DOT strutturale via =cl-dot:print-graph= (nodi e archi, non coordinate).
+- [X] =genera-da-dsl= con =:dot=, esempio README della mappa e flowchart base.
+- [ ] Esempio README del flowchart con =:stile=: test insieme al fix =V2=.
+- [X] =P13= =V12= resta in 0.4: il fix della formula non c'è ancora a 0.1.2.
+- [X] 25 check verdi su SBCL 2.6.9 e Graphviz 15.1.1.
+
+** TODO [#A] =:relazione-crow=, =:curve= e =:icurve=                    :S:
+File: =src/style.lisp= 109-111. Riferimento: =V3=. Crashed confermato: =:crow= non è un valore di =style=, solo di =arrowhead=.
+#+begin_src lisp
+  (:relazione-crow   '(:arrowhead :crow))
+  (:relazione-curve  '(:arrowhead :curve))
+  (:relazione-icurve '(:arrowhead :icurve))
+#+end_src
+
+** TODO [#A] =esporta-mappa= senza definizione                          :S:
+File: =src/cl-obelisk.lisp= 21. Riferimento: =V1=. Il simbolo è esportato ma non esiste.
+- [ ] Rimuoverlo dall'=:export= (scelta consigliata: README documenta già tre funzioni), oppure definirlo come funzione unica con =:formato=.
+
+** TODO [#A] Esempio README di =genera-flowchart= con =:stile=          :S:
+File: =README.org= 161. Riferimento: =V2=. =genera-flowchart= non accetta =:stile=.
+- [ ] Togliere =:stile :tecnico= dall'esempio, oppure aggiungere l'argomento alla funzione.
+- [ ] Dichiarare che i flowchart non hanno ancora la sequenza (fino alla 0.3).
+
+** TODO [#B] Errore chiaro sul DSL malformato                           :S:
+File: =src/kernel.lisp=, =parse-smart-dsl= (riga 133) e =parse-flowchart-dsl= (riga 183). Riferimento: =V4=.
+#+begin_src lisp
+  (define-condition dsl-malformato (error)
+    ((ramo :initarg :ramo :reader dsl-ramo))
+    (:report (lambda (c s)
+               (format s "cl-obelisk: ramo DSL non valido: ~S" (dsl-ramo c)))))
+
+  ;; al posto del ramo finale NIL
+  (error 'dsl-malformato :ramo node-data)
+#+end_src
+- [ ] Esportare =dsl-malformato= da kernel e dal pacchetto principale.
+
+** TODO [#B] Pulizia e igiene                                          :S:
+Riferimenti: =V8=, =V10=, =V13=.
+- [ ] =style.lisp= 49-52: eliminare la prima definizione di =graph-object-cluster=.
+- [ ] =style.lisp= 62-65: eliminare il =:style :dashed= duplicato, lasciando un solo =:style (:filled :dashed)= (=C4= verifica che =cl-dot= lo accetta).
+- [ ] =style.lisp= 43-47: eliminare =identifica-cluster= (mai chiamata).
+- [ ] =kernel.lisp= 125-131: eliminare =ensure-gethash= (mai chiamata).
+- [ ] =kernel.lisp= 133: rimuovere il parametro =seen= (passato ma mai letto).
+- [ ] =cl-obelisk.asd=: togliere =cl-ppcre= finché non serve.
+- [ ] Aggiungere =*.org~= a =.gitignore= e rimuovere =docs/piano.org~= (=*.org~= già aggiunto).
+- [ ] =V14= Riesportare =nodo-centro-p=, =nodo-livello= e =nodo-cluster= dal pacchetto =cl-obelisk=.
+- [ ] Aggiornare =contenitori.org= e =istruzioni.org=, che citano =identifica-cluster= e =seen=.
+
+** TODO [#B] Controllo automatico del limite di 800 righe               :S:
+File: =auto/check-line-limit.sh=. Riferimento: =P12=.
+- [X] Creare lo script e lanciarlo nel ciclo di lavoro (Regola 3, passo 5).
+- [ ] Collegarlo alla CI nel compito «Caricamento ordinato, versione e CI SBCL».
+
+** DONE [#B] Correzioni applicate alla checklist                        :S:
+Riferimento: =P1=..=P20=. =P12= è la regola dei 800 righe, =P13=..=P16= arrivano dal vaglio della prima parte, =P17= è l'obbligo di testare ogni implementazione o correzione, =P18= viene dall'esecuzione della suite, =P19= dalla verifica Quicklisp, =P20= esenta il piano dal limite righe. Le correzioni discusse il 2026-12-16 sono state integrate in questo file: priorità dei crash alzate ad =[#A]=, primo task diviso in tre, test puri separati da quelli con =dot=, doppio =:style= del cluster aggiunto, bump di versione resi espliciti, CI anticipata, punti di estensione anticipati, decisione TikZ anticipata, ancoraggio ai nomi di funzione, test di regressione flowchart, esempio =demo-math=, igiene repository.
+
+* 0.2 - Promessa tipografica
+*Criterio di uscita:* le dimensioni del PDF coincidono con il formato richiesto (=C3= già verificato con =dot=).
+
+** TODO [#A] Pagine ISO esatte e margini interni                      :M:
+File: =src/kernel.lisp= 76-100, =src/api.lisp= 62-69 e 142-149. Riferimento: =V6=.
+Oggi =:a4= produce =670×911 pt= invece di =595×842=: Graphviz aggiunge margine e spaziatura esterni all'area =size=. La soluzione è sottrarre il margine dalla pagina e azzerare =pad=.
+#+begin_src lisp
+  (defun formato-mm (carta)
+    (case carta
+      (:a4 '(210 297)) (:a4-or '(297 210))
+      (:a3 '(297 420)) (:a3-or '(420 297))
+      (:a2 '(420 594)) (:a2-or '(594 420))))
+
+  (defun attributi-pagina (carta margine-cm)
+    "Attributi Graphviz per una pagina ISO; il margine sta dentro il foglio."
+    (destructuring-bind (w h) (formato-mm carta)
+      (let ((m (/ margine-cm 2.54))
+            (w-in (/ w 25.4))
+            (h-in (/ h 25.4)))
+        (list :size (format nil "~,4F,~,4F!" (- w-in (* 2 m)) (- h-in (* 2 m)))
+              :margin (format nil "~,4F" m)
+              :pad "0"
+              :ratio "fill"))))
+#+end_src
+- [ ] Gestire anche le liste in pollici di =:carta= e i pixel di =:size=.
+- [ ] =V11= Errore se il formato è sconosciuto (oggi restituisce =nil=) o se il margine supera il foglio.
+- [ ] Test =V11=: il formato sconosciuto deve segnalare errore (spostato qui da 0.1.2, =P13=).
+- [ ] Spostare la costruzione di =graph-attrs= in una sola funzione usata da entrambi i generatori.
+- [ ] Spostare anche l'esecuzione di =dot= (righe 73-84 e 155-166) in una funzione comune.
+- [ ] Verificare se =ratio=fill= deforma troppo le mappe piccole.
+- [ ] Aggiornare la versione in =cl-obelisk.asd= a =0.2.0=.
+
+** TODO [#A] Livelli gerarchici                                       :S:
+File: =src/kernel.lisp=, =prepara-mappa= (riga 156). Riferimento: =V5=. =calcola-gerarchia= non è mai chiamata.
+#+begin_src lisp
+  ;; prima di restituire i valori
+  (let ((livelli (calcola-gerarchia centro-id relazioni)))
+    (loop for id being the hash-keys of nodi-cache using (hash-value nodo)
+          do (setf (nodo-livello nodo) (gethash id livelli 1))))
+#+end_src
+- [ ] Test =V5=: i livelli dopo =calcola-gerarchia= non sono più tutti 0 (spostato qui da 0.1.2, =P13=).
+- [ ] Controllare l'effetto di =:group= (=style.lisp= 85) ora che i livelli cambiano.
+- [ ] Chiudere la decisione sul livello dei nodi non raggiungibili.
+
+** TODO [#B] Scala adattiva                                           :S:
+File: =src/style.lisp= 77-80, =src/api.lisp= 70.
+- [ ] Aggiungere gli slot =num-nodi= e =formato= a =mappa-grafo= e valorizzarli in =api.lisp=.
+- [ ] Passarli a =calcola-attributi-adattivi= al posto di =(length (nodo-figli obj))= e =:a4=.
+- [ ] Ritarare le basi 26/18/14/12 sui fogli veri.
+
+** TODO [#B] Protocollo di stile con funzioni generiche (anticipato da 1.0) :M:
+File: =src/style.lisp= 86-93 e 106-113. Riferimento: =P6=.
+Sostituire i =case= sugli stili con funzioni generiche specializzabili *prima* che 0.3 e 0.4 aggiungano altri stili.
+- [ ] Definire =render-stile-nodo= e =render-stile-arco= come generiche.
+- [ ] Verificare che i sei stili esistenti e =:flowchart= diano lo stesso DOT di prima.
+
+** TODO [#B] Contenitori                                              :M:
+File: =src/kernel.lisp= 133-154, =src/style.lisp= 54-66. Riferimento: =V9=.
+- [ ] Mostrare il nome una sola volta (oggi è sia etichetta del riquadro sia nodo).
+- [ ] Decidere dove arriva l'arco dalla radice se il nodo col nome sparisce.
+- [ ] Un solo =:style (:filled :dashed)= per il bordo tratteggiato e riempito.
+- [ ] Annidamento: =cl-dot= tratta i cluster come piatti; valutare un'estensione prima di prometterlo.
+
+** TODO [#B] =:constraint= nel DSL                                    :S:
+File: =src/kernel.lisp=, =parse-smart-dsl=. =prepara-mappa= lo legge già, il parser non lo produce.
+- [ ] Proposta di sintassi: =(:ritorno "Etichetta")=, che crea l'arco con =:constraint nil=.
+
+* 0.3 - Flowchart veri
+*Criterio di uscita:* un if-else e un ciclo while si disegnano correttamente e gli esempi esistenti non regressionano.
+
+** TODO [#A] Identità del nodo separata dall'etichetta                :M:
+File: =src/kernel.lisp= 34-41 e 201-216, =src/style.lisp= 127-130.
+- [ ] Aggiungere lo slot =etichetta= a =nodo-mappa=.
+- [ ] Nei flowchart, generare un ID unico per ogni passo.
+- [ ] Nelle mappe concettuali, lasciare ID = etichetta (i collegamenti per nome restano).
+
+** TODO [#A] Nuovo parser e archi                                     :L:
+File: =src/kernel.lisp= 173-216, =src/style.lisp=, =src/api.lisp= 102-167.
+- [ ] Il parser restituisce per ogni blocco il nodo d'ingresso e i nodi d'uscita.
+- [ ] Collegare le uscite di un passo all'ingresso del successivo.
+- [ ] Etichettare gli archi «sì» e «no»; ricongiungere i rami.
+- [ ] =:mentre=: arco di ritorno alla condizione con =:constraint "false"=.
+- [ ] Conservare l'ordine dei nodi (una hash-table non lo garantisce per standard).
+- [ ] Sovrascrivere =graph-object-points-to= per =flowchart-grafo=.
+- [ ] Test di regressione sugli esempi flowchart di README e =docs/pag=.
+- [ ] Aggiornare la versione in =cl-obelisk.asd= a =0.3.0=.
+
+* 0.4 - TikZ e formule
+*Criterio di uscita:* gli esempi compilano con =pdflatex= senza sovrapposizioni.
+Precondizione: la decisione «TikZ nel core o in un'estensione» chiusa entro 0.2.
+
+** TODO [#A] Coordinate dal layout di Graphviz                        :M:
+File: =src/api.lisp= 23-36 e 87-100.
+- [ ] Eseguire =dot -Tplain= e leggere le posizioni dei nodi.
+- [ ] Scrivere =\node ... at (x,y)= in scala sul formato scelto.
+- [ ] Riusare =mappa-grafo=, così stili e contenitori valgono anche in TikZ.
+
+** TODO [#A] ID univoci ed escape                                     :M:
+File: =src/kernel.lisp= 70-74, =src/api.lisp= 29. Riferimento: =V7=.
+- [ ] Usare ID progressivi (=n1=, =n2=, ...): oggi =A-1= e =A1= coincidono.
+- [ ] Test =V7=: =A-1= e =A1= devono dare ID distinti (spostato qui da 0.1.2, =P13=).
+- [ ] Fare l'escape di =% & # _= nelle etichette, lasciando intatte quelle matematiche.
+
+** TODO [#B] Conversione delle formule                                :M:
+File: =src/kernel.lisp= 59-68. Riferimento: =V12=.
+- [ ] =\frac{a}{b}= diventa =a/b=, con parentesi solo quando servono.
+- [ ] Aggiungere =\sum=, =\int=, =\infty=, lettere greche, pedici e apici comuni.
+- [ ] Test =V12= su =docs/pag/demo.org=: =\frac{1}{n} \sum x_i= (spostato qui da 0.1.2, =P13=).
+- [ ] In TikZ lasciare il LaTeX originale.
+- [ ] Aggiornare la versione in =cl-obelisk.asd= a =0.4.0=.
+
+* 1.0 - DSL stabile
+*Criterio di uscita:* sintassi congelata, suite verde sui compilatori supportati, checklist =Vn= tutta spuntata.
+
+** TODO [#B] Documentazione dei punti di estensione                   :M:
+Riferimento: =P6=. I =case= sono già stati sostituiti in 0.2.
+- [ ] Documentare come aggiungere uno stile o una forma senza toccare il core.
+- [ ] Aggiornare =docs/pag/regole-di-sviluppo.org= con la philosophy Core-Only coerente con la scelta TikZ.
+
+** TODO [#B] Rilascio                                                 :S:
+- [ ] CI con SBCL e CCL; ECL come controllo non bloccante (CCL/ECL non installati nell'ambiente attuale).
+- [ ] =ChangeLog= e versione =1.0.0= in =cl-obelisk.asd=.
+- [ ] Rileggere tutta la documentazione sul comportamento finale.
+- [ ] Azzerare il backup =*.org~= e ricontare le righe nella mappa dei file.
