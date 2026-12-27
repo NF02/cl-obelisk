@@ -22,7 +22,7 @@
 					 #:risolvi-dimensioni
 					 #:calcola-spaziatura
 					 #:calcola-gerarchia
-					 #:dsl-malformato #:dsl-ramo
+					 #:dsl-malformato #:dsl-ramo #:formato-sconosciuto #:formato-valore
 					 #:parse-smart-dsl
 					 #:parse-flowchart-dsl
 					 #:prepara-mappa
@@ -62,8 +62,10 @@
   (unless (and (stringp label) (plusp (length label)) (char= (char label 0) #\$))
     (return-from render-lisp-math label))
   (let ((res (remove #\$ label))
-        (mappa '(("\\frac" . "/") ("\\sqrt" . "√") ("\\alpha" . "α")
-                 ("\\beta" . "β") ("\\pi" . "π") ("{" . "(") ("}" . ")"))))
+        (mappa '(("\\frac" . "") ("\\sqrt" . "√") ("\\sum" . "Σ")
+                 ("\\int" . "∫") ("\\infty" . "∞")
+                 ("\\alpha" . "α") ("\\beta" . "β") ("\\pi" . "π")
+                 ("{" . "(") ("}" . ")"))))
     (dolist (pair mappa)
       (setf res (string-replace-all (car pair) (cdr pair) res)))
     (remove #\\ res)))
@@ -73,6 +75,12 @@
   (concatenate 'string "n"
                (remove-if-not #'alphanumericp
                               (string-replace-all " " "" (nodo-id nodo)))))
+
+(define-condition formato-sconosciuto (error)
+  ((formato :initarg :formato :reader formato-valore))
+  (:report (lambda (c s)
+             (format s "cl-obelisk: formato carta sconosciuto: ~S" (formato-valore c))))
+  (:documentation "Segnala un formato carta non riconosciuto."))
 
 (defun risolvi-formato-carta (formato)
   "Converte una keyword di formato in stringa dimensioni Graphviz (es. \"8.3,11.7!\")."
@@ -85,7 +93,7 @@
     (:a2-or "23.4,16.5!")
     (t (if (listp formato)
            (format nil "~A,~A!" (first formato) (second formato))
-					 nil))))
+           (error 'formato-sconosciuto :formato formato)))))
 
 (defun risolvi-dimensioni (&key carta size)
   "Risolve le dimensioni del foglio da :carta (keyword/lista in pollici) o :size (lista in pixel).

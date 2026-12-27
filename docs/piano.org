@@ -87,8 +87,8 @@ Il sistema *si carica*: =(ql:quickload :cl-obelisk)= OK. Versione dichiarata all
 - [X] =V8= Cluster: doppio =:style= e duplicato =defmethod= già rimossi.
 - [ ] =V9= =:contenitore "Infra"= genera sia il nodo sia il cluster con lo stesso nome.
 - [X] =V10= Codice morto rimosso (=identifica-cluster=, =ensure-gethash=, =seen=, =cl-ppcre=).
-- [ ] =V11= =risolvi-formato-carta= con formato sconosciuto restituisce =NIL= in silenzio.
-- [ ] =V12= =demo-math.org=: =\sum= resta letterale in =render-lisp-math=.
+- [X] =V11= =risolvi-formato-carta= con formato sconosciuto segnala =formato-sconosciuto=.
+- [X] =V12= =render-lisp-math= gestisce =\sum=, =\int=, =\infty= e lettere greche.
 - [X] =V13= Igiene repository: backup =docs/piano.org~= rimosso, =*.org~= in =.gitignore=.
 - [X] =V14= =nodo-centro-p=, =nodo-livello=, =nodo-cluster= esportati dal pacchetto =cl-obelisk=.
 

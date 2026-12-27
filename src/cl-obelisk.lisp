@@ -12,7 +12,7 @@
 								#:nodo-livello #:nodo-centro-p #:nodo-cluster #:calcola-gerarchia
 								#:grafo-stile #:grafo-edge-styles #:grafo-clusters
 								#:prepara-mappa-flowchart #:parse-flowchart-dsl
-								#:dsl-malformato #:dsl-ramo)
+								#:dsl-malformato #:dsl-ramo #:formato-sconosciuto #:formato-valore)
   (:import-from :cl-obelisk.api
 								#:genera-da-dsl #:genera-tikz-da-dsl #:esporta-mappa-tikz
 								#:genera-flowchart)
