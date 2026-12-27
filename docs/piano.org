@@ -85,7 +85,7 @@ Il sistema *si carica*: =(ql:quickload :cl-obelisk)= OK. Versione dichiarata all
 - [ ] =V6= Pagine non ISO: A4 =670×911 pt= (atteso =595×842=), A4 con 2 cm =711×952=, A3 =914×1257=.
 - [ ] =V7= =nodo-id-sanitizzato=: =A-1=, =A1=, =A 1=, =A_1= collidono in =nA1=.
 - [X] =V8= Cluster: doppio =:style= e duplicato =defmethod= già rimossi.
-- [ ] =V9= =:contenitore "Infra"= genera sia il nodo sia il cluster con lo stesso nome.
+- [X] =V9= =:contenitore= non genera più il nodo omonimo; i figli si attaccano al genitore, cluster mantiene il nome.
 - [X] =V10= Codice morto rimosso (=identifica-cluster=, =ensure-gethash=, =seen=, =cl-ppcre=).
 - [X] =V11= =risolvi-formato-carta= con formato sconosciuto segnala =formato-sconosciuto=.
 - [X] =V12= =render-lisp-math= gestisce =\sum=, =\int=, =\infty= e lettere greche.

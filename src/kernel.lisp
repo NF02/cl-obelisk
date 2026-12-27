@@ -152,12 +152,12 @@ Se entrambi sono forniti, ha la precedenza :size."
 						(next-cluster (if is-container label current-cluster)))
 
 			 (if (and label (stringp label))
-					 (let ((rel (unless is-ponte
+					 (let ((rel (unless (or is-ponte is-container)
 												(list parent label stile :cluster next-cluster))))
 						 (append (when rel (list rel))
 										 (loop for child in children
 													 when child
-														 nconc (parse-smart-dsl label child next-cluster))))
+														 nconc (parse-smart-dsl (if is-container parent label) child next-cluster))))
 					 (error 'dsl-malformato :ramo node-data))))))
 
 (defun prepara-mappa (relazioni centro-id)

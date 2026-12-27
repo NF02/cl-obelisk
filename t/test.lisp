@@ -29,10 +29,9 @@
 
 (test parse-contenitore
   (let ((rel (cl-obelisk:parse-smart-dsl "Root" '(:contenitore "Infra" "A" "B"))))
-    (is (= 3 (length rel)))
-    (is (equal (first rel) '("Root" "Infra" :default :cluster "Infra")))
-    (is (equal (second rel) '("Infra" "A" :default :cluster "Infra")))
-    (is (equal (third rel) '("Infra" "B" :default :cluster "Infra")))))
+    (is (= 2 (length rel)))
+    (is (equal (first rel) '("Root" "A" :default :cluster "Infra")))
+    (is (equal (second rel) '("Root" "B" :default :cluster "Infra")))))
 
 (test parse-ponte
   (let ((rel (cl-obelisk:parse-smart-dsl "Root" '(:ponte "A" "B"))))
