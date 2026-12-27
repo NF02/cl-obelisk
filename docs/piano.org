@@ -80,7 +80,7 @@ Il sistema *si carica*: =(ql:quickload :cl-obelisk)= OK. Versione dichiarata all
 - [X] =V1= =esporta-mappa= esportato ma non definito (=:EXTERNAL=, =fboundp = NIL=). Rimosso dall'=:export=; test =v1-nessun-simbolo-esportato-undefined=.
 - [X] =V2= Esempio README di =genera-flowchart= con =:stile :tecnico= → =Unknown &KEY argument: :STILE=. Scelta: rimosso =:stile= dall'esempio e documentate le forme fisse; test =v2-esempio-readme-flowchart=.
 - [X] =V3= =:relazione-crow= → errore =cl-dot=: =Invalid value for :STYLE: :CROW= (crash, non difetto estetico). =:crow= è valore di =arrowhead=, non di =style=; test =v3-relazioni-crow-curve-icurve=.
-- [ ] =V4= =parse-smart-dsl= restituisce =NIL= in silenzio su ramo malformato.
+- [X] =V4= =parse-smart-dsl= restituisce =NIL= in silenzio su ramo malformato. Risolto: condition =dsl-malformato= definita ed esportata; test =v4-dsl-malformato-smart= e =v4-dsl-malformato-flowchart=.
 - [ ] =V5= =calcola-gerarchia= mai chiamata: tutti i nodi a livello 0 (font sempre =37.44=).
 - [ ] =V6= Pagine non ISO: A4 =670×911 pt= (atteso =595×842=), A4 con 2 cm =711×952=, A3 =914×1257=.
 - [ ] =V7= =nodo-id-sanitizzato=: =A-1=, =A1=, =A 1=, =A_1= collidono in =nA1=.
@@ -205,7 +205,7 @@ File: =README.org= 161. Riferimento: =V2=. =genera-flowchart= non accetta =:stil
 - [X] Dichiarato in README che i flowchart non hanno ancora la sequenza (fino alla 0.3).
 - [X] Verifica: =v2-esempio-readme-flowchart= controlla il blocco del README.
 
-** TODO [#B] Errore chiaro sul DSL malformato                           :S:
+** DONE [#B] Errore chiaro sul DSL malformato                           :S:
 File: =src/kernel.lisp=, =parse-smart-dsl= (riga 133) e =parse-flowchart-dsl= (riga 183). Riferimento: =V4=.
 #+begin_src lisp
   (define-condition dsl-malformato (error)
@@ -216,7 +216,7 @@ File: =src/kernel.lisp=, =parse-smart-dsl= (riga 133) e =parse-flowchart-dsl= (r
   ;; al posto del ramo finale NIL
   (error 'dsl-malformato :ramo node-data)
 #+end_src
-- [ ] Esportare =dsl-malformato= da kernel e dal pacchetto principale.
+- [X] Esportare =dsl-malformato= da kernel e dal pacchetto principale.
 
 ** TODO [#B] Pulizia e igiene                                          :S:
 Riferimenti: =V8=, =V10=, =V13=.
@@ -371,3 +371,7 @@ Registro cronologico delle modifiche al progetto. Ogni voce cita il commit/ramo 
 - Stato piano aggiornato: V1, V2, V3 marcati DONE; compiti corrispondenti marcati DONE; conteggi righe nella mappa file aggiornati (test 190, check-line-limit 31, ci.yml 43, README 211, piano ~370).
 - Backup =docs/piano.org~= ancora presente (V13 aperto).
 - Suite/test e limite righe da rilanciare prima del commit (Regola 4).
+
+** 2026-12-27 — V4 chiuso
+- V4 già implementato nel codice (condition + export + test); aggiornato il piano: V4 spuntato, task marcato DONE, checkbox export spuntato.
+- Verifiche da rilanciare: asdf:test-system e check-line-limit.
