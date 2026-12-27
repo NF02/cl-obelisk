@@ -84,13 +84,13 @@ Il sistema *si carica*: =(ql:quickload :cl-obelisk)= OK. Versione dichiarata all
 - [ ] =V5= =calcola-gerarchia= mai chiamata: tutti i nodi a livello 0 (font sempre =37.44=).
 - [ ] =V6= Pagine non ISO: A4 =670×911 pt= (atteso =595×842=), A4 con 2 cm =711×952=, A3 =914×1257=.
 - [ ] =V7= =nodo-id-sanitizzato=: =A-1=, =A1=, =A 1=, =A_1= collidono in =nA1=.
-- [ ] =V8= Cluster: doppio =:style= (=dashed= poi =filled=) e due =defmethod graph-object-cluster= identici.
+- [X] =V8= Cluster: doppio =:style= e duplicato =defmethod= già rimossi.
 - [ ] =V9= =:contenitore "Infra"= genera sia il nodo sia il cluster con lo stesso nome.
-- [ ] =V10= Codice morto: =identifica-cluster=, =ensure-gethash=, parametro =seen=, dipendenza =cl-ppcre=.
+- [X] =V10= Codice morto rimosso (=identifica-cluster=, =ensure-gethash=, =seen=, =cl-ppcre=).
 - [ ] =V11= =risolvi-formato-carta= con formato sconosciuto restituisce =NIL= in silenzio.
 - [ ] =V12= =demo-math.org=: =\sum= resta letterale in =render-lisp-math=.
-- [ ] =V13= Igiene repository: =docs/piano.org~= untracked (backup da ignorare/eliminare).
-- [ ] =V14= =nodo-centro-p=, =nodo-livello= e =nodo-cluster= esistono nel kernel ma non sono riesportati dal pacchetto =cl-obelisk=, benché la documentazione li citi.
+- [X] =V13= Igiene repository: backup =docs/piano.org~= rimosso, =*.org~= in =.gitignore=.
+- [X] =V14= =nodo-centro-p=, =nodo-livello=, =nodo-cluster= esportati dal pacchetto =cl-obelisk=.
 
 ** Verifiche positive (da non regredire)
 - [X] =C1= Il sistema si carica su SBCL 2.6.9.
@@ -218,7 +218,7 @@ File: =src/kernel.lisp=, =parse-smart-dsl= (riga 133) e =parse-flowchart-dsl= (r
 #+end_src
 - [X] Esportare =dsl-malformato= da kernel e dal pacchetto principale.
 
-** TODO [#B] Pulizia e igiene                                          :S:
+** DONE [#B] Pulizia e igiene                                          :S:
 Riferimenti: =V8=, =V10=, =V13=.
 - [ ] =style.lisp= 49-52: eliminare la prima definizione di =graph-object-cluster=.
 - [ ] =style.lisp= 62-65: eliminare il =:style :dashed= duplicato, lasciando un solo =:style (:filled :dashed)= (=C4= verifica che =cl-dot= lo accetta).
@@ -375,3 +375,7 @@ Registro cronologico delle modifiche al progetto. Ogni voce cita il commit/ramo 
 ** 2026-12-27 — V4 chiuso
 - V4 già implementato nel codice (condition + export + test); aggiornato il piano: V4 spuntato, task marcato DONE, checkbox export spuntato.
 - Verifiche da rilanciare: asdf:test-system e check-line-limit.
+
+** 2026-12-27 — Pulizia 0.1.2 chiusa
+- V8, V10, V13, V14 marcati DONE (codice già pulito; rimosso backup, .gitignore ok).
+- Compito 'Pulizia e igiene' marcato DONE.
