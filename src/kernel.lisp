@@ -22,6 +22,7 @@
 					 #:risolvi-dimensioni
 					 #:calcola-spaziatura
 					 #:calcola-gerarchia
+					 #:dsl-malformato #:dsl-ramo
 					 #:parse-smart-dsl
 					 #:parse-flowchart-dsl
 					 #:prepara-mappa
@@ -122,15 +123,13 @@ Se entrambi sono forniti, ha la precedenza :size."
                      (setf coda (nconc coda (list (cons dest (1+ d))))))))))
     distanze))
 
-(defun ensure-gethash (key hash-table default-value)
-  "Restituisce il valore per KEY in HASH-TABLE, impostandolo a DEFAULT-VALUE se assente."
-  (multiple-value-bind (value exists)
-			(gethash key hash-table)
-		(if exists
-				value
-				(setf (gethash key hash-table) default-value))))
+(define-condition dsl-malformato (error)
+  ((ramo :initarg :ramo :reader dsl-ramo))
+  (:report (lambda (c s)
+             (format s "cl-obelisk: ramo DSL non valido: ~S" (dsl-ramo c))))
+  (:documentation "Segnala un ramo DSL privo di etichetta o con etichetta non stringa."))
 
-(defun parse-smart-dsl (parent node-data &optional (seen (make-hash-table :test 'equal)) (current-cluster nil))
+(defun parse-smart-dsl (parent node-data &optional (current-cluster nil))
   "Parsa il DSL dichiarativo e restituisce una lista di relazioni (da a stile &key)."
   (cond
 		((stringp node-data)
@@ -150,8 +149,8 @@ Se entrambi sono forniti, ha la precedenza :size."
 						 (append (when rel (list rel))
 										 (loop for child in children
 													 when child
-														 nconc (parse-smart-dsl label child seen next-cluster))))
-					 nil)))))
+														 nconc (parse-smart-dsl label child next-cluster))))
+					 (error 'dsl-malformato :ramo node-data))))))
 
 (defun prepara-mappa (relazioni centro-id)
   "Crea le istanze NODO-MAPPA e il hash-table degli stili archi da una lista di relazioni."
@@ -196,7 +195,7 @@ Se entrambi sono forniti, ha la precedenza :size."
 										 (loop for child in children
 													 when child
 														 nconc (parse-flowchart-dsl label child tipo))))
-					 nil)))))
+					 (error 'dsl-malformato :ramo node-data))))))
 
 (defun prepara-mappa-flowchart (relazioni centro-id)
   "Crea le istanze NODO-MAPPA con tipo-flowchart da una lista di relazioni flowchart."

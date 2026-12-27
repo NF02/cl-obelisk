@@ -9,15 +9,12 @@ I contenitori (implementati tramite i "Cluster" di Graphviz) permettono di raggr
 * Logica di Identificazione e Cache
 Per garantire l'integrità del grafo, Obelisk gestisce i cluster come oggetti persistenti durante il ciclo di vita della generazione.
 
-** Funzione: identifica-cluster
-- *Logica*: Genera una stringa identificativa univoca con il prefisso ~cluster_~ seguita dall'ID del nodo.
-- *Vincolo*: La funzione restituisce ~nil~ se il nodo è il centro della mappa (~nodo-centro-p~), garantendo che la radice non venga mai "chiusa" in un cluster, mantenendo la gerarchia aperta.
-
 ** Metodo: cl-dot:graph-object-cluster
 Questo metodo implementa il protocollo di interfacciamento con la libreria ~cl-dot~ attraverso due livelli di controllo:
-1. *Assegnazione*: Verifica se un oggetto ~nodo-mappa~ possiede un valore nello slot ~cluster~.
+1. *Assegnazione*: Verifica se un oggetto ~nodo-mappa~ possiede un valore nello slot ~cluster~ (la radice, ~nodo-centro-p~, non entra in alcun cluster).
 2. *Istanziazione e Cache*: Se il cluster non esiste nella tabella ~grafo-clusters~ della mappa, viene istanziato come oggetto ~cl-dot:cluster~.
    - Questo evita la duplicazione di definizioni di cluster nel file DOT finale.
+   - Un solo metodo e un solo attributo ~:style (:filled :dashed)~ definiscono l'aspetto del contenitore.
 
 * Attributi Estetici del Contenitore
 Il look-and-feel dei contenitori è predefinito per bilanciare visibilità e sobrietà (coerentemente con la filosofia di non sprecare spazio):

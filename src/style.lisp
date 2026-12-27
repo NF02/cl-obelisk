@@ -40,17 +40,6 @@
   (let ((base-scala (ottenere-fattore-scala formato)))
     (sqrt base-scala)))
 
-(defun identifica-cluster (nodo)
-  "Restituisce il nome del cluster per il nodo, o NIL se è il nodo centro."
-  (if (nodo-centro-p nodo)
-      nil
-			(format nil "cluster_~A" (nodo-id nodo))))
-
-(defmethod cl-dot:graph-object-cluster ((graph mappa-grafo) (obj nodo-mappa))
-  "Restituisce il nome del cluster per il nodo se ha un cluster assegnato (versione semplice)."
-  (when (nodo-cluster obj)
-    (format nil "cluster_~A" (nodo-cluster obj))))
-
 (defmethod cl-dot:graph-object-cluster ((graph mappa-grafo) (obj nodo-mappa))
   "Restituisce o crea il cluster CL-DOT per il nodo, se ha un cluster assegnato."
   (let ((nome-cluster (nodo-cluster obj)))
@@ -59,9 +48,8 @@
           (setf (gethash nome-cluster (grafo-clusters graph))
 								(make-instance 'cl-dot:cluster
 															 :attributes `(:label ,nome-cluster
-																						 :style :dashed
+																						 :style (:filled :dashed)
 																						 :color "#bbbbbb"
-																						 :style :filled
 																						 :fillcolor "#f5f5f5"
 																						 :fontsize 15)))))))
 
@@ -84,9 +72,9 @@
 													 nil
 													 `(:group ,(format nil "lvl_~A" (nodo-livello obj)))))
 					 (style-attrs (case (grafo-stile graph)
-													(:tecnico     '(:shape :box :style :filled :fillcolor "#eeeeee" :fontname "Courier"))
+													(:tecnico     '(:shape :box :style :filled :fillcolor "#eeeeee" :fontname "Courier New"))
 													(:scientifico '(:shape :none :fontname "Times-Italic"))
-													(:umanistico  '(:shape :oval :style :filled :fillcolor "#fdf6e3" :fontname "Georgia italic"))
+													(:umanistico  '(:shape :oval :style :filled :fillcolor "#fdf6e3" :fontname "Libertinus Serif"))
 													(:boheme      '(:shape :egg :style (:filled :dashed) :fillcolor "#ff9966" :color "#993300" :fontname "Times-Bold"))
 													(:grafo       '(:shape :circle :style :filled :fillcolor "#7be9f8" :fontname "Times-Italic"))
 													(:file-system '(:shape :folder :style :filled :fillcolor "#fbf1c7" :fontname "Courier"))
@@ -106,9 +94,9 @@
 											 (base-attrs (case stile
 																		 (:tratteggiato   '(:style :dashed :arrowhead :vee))
 																		 (:relazione-base '(:style :dashed :arrowhead :none))
-																		 (:relazione-crow '(:style :crow :arrowhead :crow))
-																		 (:relazione-curve '(:style :crow :arrowhead :curve))
-																		 (:relazione-icurve '(:style :crow :arrowhead :icurve))
+																		 (:relazione-crow   '(:arrowhead :crow))
+																		 (:relazione-curve  '(:arrowhead :curve))
+																		 (:relazione-icurve '(:arrowhead :icurve))
 																		 (:importante     '(:penwidth 2.5 :color "#000000"))
 																		 (t               '(:arrowhead :vee))))
 											 (final-attrs (if (null is-constrained)

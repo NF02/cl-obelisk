@@ -65,21 +65,21 @@ Ogni modifica va verificata in un'immagine SBCL pulita con:
 | =src/kernel.lisp=     | classi, parser, dimensioni  |   227 |    800 | 0.1.2 - 1.0        |
 | =src/style.lisp=      | nodi, archi, cluster        |   144 |    800 | 0.1.2 - 0.3        |
 | =src/api.lisp=        | generazione Graphviz e TikZ |   167 |    800 | 0.2 - 0.4          |
-| =src/cl-obelisk.lisp= | esportazioni pubbliche      |    35 |    800 | 0.1.2              |
-| =t/test.lisp=         | suite fiveam                |   135 |    800 | 0.1.2              |
-| =auto/check-line-limit.sh= | verifica 800 righe     |    27 |    800 | 0.1.2              |
-| =.github/workflows/ci.yml= | CI SBCL                |    40 |    800 | 0.1.2              |
-| =README.org=          | API pubblica                |   210 |    800 | 0.1.2              |
-| =docs/piano.org=      | questa checklist            |   ~360 | esente | tutte              |
+| =src/cl-obelisk.lisp= | esportazioni pubbliche      |    34 |    800 | 0.1.2              |
+| =t/test.lisp=         | suite fiveam                |   190 |    800 | 0.1.2              |
+| =auto/check-line-limit.sh= | verifica 800 righe     |    31 |    800 | 0.1.2              |
+| =.github/workflows/ci.yml= | CI SBCL                |    43 |    800 | 0.1.2              |
+| =README.org=          | API pubblica                |   211 |    800 | 0.1.2              |
+| =docs/piano.org=      | questa checklist            |   ~370 | esente | tutte              |
 
 * Stato verificato — baseline 2026-12-16 (commit =658508a=)
 Ambiente: SBCL 2.6.9, Graphviz 15.1.1, fiveam disponibile via Quicklisp.
 Il sistema *si carica*: =(ql:quickload :cl-obelisk)= OK. Versione dichiarata allora =0.1.1=, ora =0.1.2=.
 
 ** Difetti confermati (da spuntare quando risolti)
-- [ ] =V1= =esporta-mappa= esportato ma non definito (=:EXTERNAL=, =fboundp = NIL=).
-- [ ] =V2= Esempio README di =genera-flowchart= con =:stile :tecnico= → =Unknown &KEY argument: :STILE=.
-- [ ] =V3= =:relazione-crow= → errore =cl-dot=: =Invalid value for :STYLE: :CROW= (crash, non difetto estetico).
+- [X] =V1= =esporta-mappa= esportato ma non definito (=:EXTERNAL=, =fboundp = NIL=). Rimosso dall'=:export=; test =v1-nessun-simbolo-esportato-undefined=.
+- [X] =V2= Esempio README di =genera-flowchart= con =:stile :tecnico= → =Unknown &KEY argument: :STILE=. Scelta: rimosso =:stile= dall'esempio e documentate le forme fisse; test =v2-esempio-readme-flowchart=.
+- [X] =V3= =:relazione-crow= → errore =cl-dot=: =Invalid value for :STYLE: :CROW= (crash, non difetto estetico). =:crow= è valore di =arrowhead=, non di =style=; test =v3-relazioni-crow-curve-icurve=.
 - [ ] =V4= =parse-smart-dsl= restituisce =NIL= in silenzio su ramo malformato.
 - [ ] =V5= =calcola-gerarchia= mai chiamata: tutti i nodi a livello 0 (font sempre =37.44=).
 - [ ] =V6= Pagine non ISO: A4 =670×911 pt= (atteso =595×842=), A4 con 2 cm =711×952=, A3 =914×1257=.
@@ -186,22 +186,24 @@ Test con =dot=, usando directory temporanee e confronto sul DOT strutturale (nod
 - [X] =P13= =V12= resta in 0.4: il fix della formula non c'è ancora a 0.1.2.
 - [X] 25 check verdi su SBCL 2.6.9 e Graphviz 15.1.1.
 
-** TODO [#A] =:relazione-crow=, =:curve= e =:icurve=                    :S:
+** DONE [#A] =:relazione-crow=, =:curve= e =:icurve=                    :S:
 File: =src/style.lisp= 109-111. Riferimento: =V3=. Crashed confermato: =:crow= non è un valore di =style=, solo di =arrowhead=.
 #+begin_src lisp
   (:relazione-crow   '(:arrowhead :crow))
   (:relazione-curve  '(:arrowhead :curve))
   (:relazione-icurve '(:arrowhead :icurve))
 #+end_src
+- [X] Test prima del fix: =v3-relazioni-crow-curve-icurve= genera DOT e lo valida con =dot -Tdot= (prima: crash =Invalid value for :STYLE: :CROW=; dopo: 33 check verdi).
 
-** TODO [#A] =esporta-mappa= senza definizione                          :S:
-File: =src/cl-obelisk.lisp= 21. Riferimento: =V1=. Il simbolo è esportato ma non esiste.
-- [ ] Rimuoverlo dall'=:export= (scelta consigliata: README documenta già tre funzioni), oppure definirlo come funzione unica con =:formato=.
+** DONE [#A] =esporta-mappa= senza definizione                          :S:
+File: =src/cl-obelisk.lisp= 21. Riferimento: =V1=. Il simbolo era esportato ma non esisteva.
+- [X] Rimosso dall'=:export= (README documenta già tre funzioni). Test invariante: ogni simbolo esportato da =cl-obelisk= ha definizione (=v1-nessun-simbolo-esportato-undefined=).
 
-** TODO [#A] Esempio README di =genera-flowchart= con =:stile=          :S:
+** DONE [#A] Esempio README di =genera-flowchart= con =:stile=          :S:
 File: =README.org= 161. Riferimento: =V2=. =genera-flowchart= non accetta =:stile=.
-- [ ] Togliere =:stile :tecnico= dall'esempio, oppure aggiungere l'argomento alla funzione.
-- [ ] Dichiarare che i flowchart non hanno ancora la sequenza (fino alla 0.3).
+- [X] Togliere =:stile :tecnico= dall'esempio (scelta registrata: i flowchart hanno forme semantiche fisse, =:stile= non ha senso qui).
+- [X] Dichiarato in README che i flowchart non hanno ancora la sequenza (fino alla 0.3).
+- [X] Verifica: =v2-esempio-readme-flowchart= controlla il blocco del README.
 
 ** TODO [#B] Errore chiaro sul DSL malformato                           :S:
 File: =src/kernel.lisp=, =parse-smart-dsl= (riga 133) e =parse-flowchart-dsl= (riga 183). Riferimento: =V4=.
@@ -360,3 +362,12 @@ Riferimento: =P6=. I =case= sono già stati sostituiti in 0.2.
 - [ ] =ChangeLog= e versione =1.0.0= in =cl-obelisk.asd=.
 - [ ] Rileggere tutta la documentazione sul comportamento finale.
 - [ ] Azzerare il backup =*.org~= e ricontare le righe nella mappa dei file.
+
+* Diario di sviluppo
+Registro cronologico delle modifiche al progetto. Ogni voce cita il commit/ramo e le voci =Vn=/=Pn= toccate.
+
+** 2026-12-27 — Revisione stato e istituzione diario
+- Verificato stato repository: branch =main=, modifiche non committate su README, asd, kernel, style, test, docs, piano.
+- Stato piano aggiornato: V1, V2, V3 marcati DONE; compiti corrispondenti marcati DONE; conteggi righe nella mappa file aggiornati (test 190, check-line-limit 31, ci.yml 43, README 211, piano ~370).
+- Backup =docs/piano.org~= ancora presente (V13 aperto).
+- Suite/test e limite righe da rilanciare prima del commit (Regola 4).

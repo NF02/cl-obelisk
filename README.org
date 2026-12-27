@@ -157,9 +157,10 @@ Generazione di un diagramma di flusso per un semplice ciclo:
   																						(:elaborazione "i = i + 1")
   																						(:inizio-fine "Fine")))
                                :carta :a4
-                               :formato :png
-                               :stile :tecnico)
+                               :formato :png)
 #+end_src
+
+I flowchart usano forme semantiche fisse per tipo di nodo (ellisse, parallelogramma, rettangolo, rombo) e non accettano =:stile=; la sequenza dei rami è in preparazione per la versione 0.3.
 
 *** Esempio con :size
 Generazione con dimensioni personalizzate in pixel:

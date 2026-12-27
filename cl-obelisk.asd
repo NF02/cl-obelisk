@@ -6,8 +6,7 @@
 
   :depends-on
   (:cl-dot
-   :uiop
-   :cl-ppcre)
+   :uiop)
 
   :components
   ((:module "src"

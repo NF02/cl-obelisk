@@ -12,7 +12,8 @@ Questa è la funzione core che interpreta la S-expression.
 - *Logica di Branching*: 
   - Se l'input è una stringa, crea una relazione semplice con stile =:default=.
   - Se l'input è una lista, estrae la "testa" (head) per determinare il comportamento del nodo.
-- *Gestione Identità*: Utilizza un parametro =seen= (hash-table) per garantire che ogni nodo sia istanziato una sola volta, permettendo riferimenti circolari o collegamenti multipli allo stesso concetto.
+- *Gestione Identità*: i riferimenti circolari e i collegamenti multipli allo stesso concetto sono risolti in =prepara-mappa= tramite una cache indicizzata per etichetta (=nodi-cache=); il parser si limita a produrre relazioni.
+- *Ramo malformato*: una lista senza etichetta stringa segnala =dsl-malformato= (=V4=) invece di restituire =NIL= in silenzio.
 
 * Parametri delle S-expression (Keywords e Simboli)
 Obelisk interpreta simboli specifici all'interno delle liste per modificare la topologia o l'estetica del grafo.

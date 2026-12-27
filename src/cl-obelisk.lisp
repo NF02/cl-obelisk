@@ -9,8 +9,10 @@
 								#:prepara-mappa #:parse-smart-dsl #:risolvi-formato-carta
 								#:risolvi-dimensioni #:calcola-spaziatura #:string-replace-all #:render-lisp-math
 								#:nodo-id #:nodo-id-sanitizzato #:nodo-figli #:nodo-tipo
-								#:grafo-stile #:grafo-edge-styles
-								#:prepara-mappa-flowchart #:parse-flowchart-dsl)
+								#:nodo-livello #:nodo-centro-p #:nodo-cluster #:calcola-gerarchia
+								#:grafo-stile #:grafo-edge-styles #:grafo-clusters
+								#:prepara-mappa-flowchart #:parse-flowchart-dsl
+								#:dsl-malformato #:dsl-ramo)
   (:import-from :cl-obelisk.api
 								#:genera-da-dsl #:genera-tikz-da-dsl #:esporta-mappa-tikz
 								#:genera-flowchart)
@@ -18,7 +20,6 @@
 								#:flowchart-grafo)
   (:export #:nodo-mappa
 					 #:mappa-grafo
-					 #:esporta-mappa
 					 #:genera-da-dsl
 					 #:genera-flowchart
 					 #:esporta-mappa-tikz
@@ -27,8 +28,10 @@
 					 #:prepara-mappa #:parse-smart-dsl #:risolvi-formato-carta
 					 #:risolvi-dimensioni #:calcola-spaziatura #:string-replace-all #:render-lisp-math
 					 #:nodo-id #:nodo-id-sanitizzato #:nodo-figli #:nodo-tipo
-					 #:grafo-stile #:grafo-edge-styles
+					 #:nodo-livello #:nodo-centro-p #:nodo-cluster #:calcola-gerarchia
+					 #:grafo-stile #:grafo-edge-styles #:grafo-clusters
 					 #:prepara-mappa-flowchart #:parse-flowchart-dsl
+					 #:dsl-malformato #:dsl-ramo
 					 #:flowchart-grafo)
   (:documentation "Generatore di Mappe Concettuali con Smart-DSL"))
 
